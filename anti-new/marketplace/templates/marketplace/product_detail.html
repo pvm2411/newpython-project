@@ -1,0 +1,177 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}{{ product.name }} - TechBazaar{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'marketplace:home' %}">Home</a></li>
+        <li class="breadcrumb-item">
+            <a href="{% url 'marketplace:product_list' %}?category={{ product.category.slug }}">
+                {{ product.category.name }}
+            </a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="row g-0">
+        <div class="col-md-5">
+            {% if product.image %}
+                <img src="{{ product.image.url }}" class="img-fluid rounded-start product-detail-img" alt="{{ product.name }}">
+            {% else %}
+                <div class="product-thumb-placeholder h-100 d-flex align-items-center justify-content-center rounded-start fw-semibold" style="min-height: 320px;">
+                    No Image Available
+                </div>
+            {% endif %}
+        </div>
+        <div class="col-md-7">
+            <div class="card-body p-4 d-flex flex-column h-100">
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ product.category.name }}</span>
+                    {% if product.stock == 0 %}
+                        <span class="badge bg-danger-subtle text-danger-emphasis">Out of Stock</span>
+                    {% elif product.stock <= product.LOW_STOCK_THRESHOLD %}
+                        <span class="badge bg-warning-subtle text-warning-emphasis">Low Stock (Only {{ product.stock }} left)</span>
+                    {% else %}
+                        <span class="badge bg-success-subtle text-success-emphasis">In Stock ({{ product.stock }})</span>
+                    {% endif %}
+                    {% if product.average_rating %}
+                        <span class="badge bg-warning text-dark">
+                            &#9733; {{ product.average_rating }} / 5 ({{ product.review_count }} review{{ product.review_count|pluralize }})
+                        </span>
+                    {% else %}
+                        <span class="badge bg-light text-muted border">No reviews yet</span>
+                    {% endif %}
+                </div>
+
+                <h1 class="h2 fw-bold mb-2">{{ product.name }}</h1>
+                <p class="fs-3 fw-bold text-primary mb-3">&#8377;{{ product.price }}</p>
+
+                <h6 class="text-uppercase text-muted small fw-bold">Specifications &amp; Description</h6>
+                <p class="text-body-secondary mb-4">{{ product.description|linebreaksbr }}</p>
+
+                <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+                    <form method="post" action="{% url 'marketplace:cart_add' product.pk %}" class="d-flex align-items-center gap-2">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <label for="qtyInput" class="small fw-semibold mb-0">Qty:</label>
+                        <input id="qtyInput" type="number" name="quantity" value="1" min="1"
+                               max="{{ product.stock|default:1 }}" class="form-control form-control-sm"
+                               style="width: 75px;" {% if product.stock == 0 %}disabled{% endif %}>
+                        <button type="submit" class="btn btn-primary" {% if product.stock == 0 %}disabled{% endif %}>
+                            {% if product.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+                        </button>
+                    </form>
+
+                    {% if user.is_authenticated %}
+                        <form method="post" action="{% url 'marketplace:wishlist_toggle' product.pk %}">
+                            {% csrf_token %}
+                            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                            <button type="submit"
+                                    class="btn {% if is_wishlisted %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                                {% if is_wishlisted %}&#9829; Saved in Wishlist{% else %}&#9825; Save to Wishlist{% endif %}
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+
+                <div class="mt-auto p-3 bg-light rounded border">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                        <div>
+                            <div class="small text-muted">Sold by</div>
+                            <a href="{% url 'marketplace:vendor_detail' product.vendor.pk %}" class="fw-semibold text-decoration-none">
+                                {{ product.vendor.shop_name }}
+                            </a>
+                            <div class="small text-muted">{{ product.vendor.address }}</div>
+                        </div>
+                        <a href="{% url 'marketplace:vendor_detail' product.vendor.pk %}" class="btn btn-outline-primary btn-sm">
+                            Visit Store
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="row g-4 mb-5">
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Customer Rating &amp; Write a Review</h2>
+                {% if user.is_authenticated %}
+                    {% if user_review %}
+                        <div class="alert alert-info mb-0">
+                            You rated this product <strong>{{ user_review.rating }}/5</strong> on {{ user_review.created_at|date:"M d, Y" }}.
+                            {% if user_review.comment %}
+                                <p class="mb-0 mt-2 small text-dark">"{{ user_review.comment }}"</p>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'marketplace:product_detail' product.pk %}">
+                            {% csrf_token %}
+                            <div class="mb-3">
+                                <label for="{{ review_form.rating.id_for_label }}" class="form-label small fw-semibold">Rating</label>
+                                {{ review_form.rating }}
+                            </div>
+                            <div class="mb-3">
+                                <label for="{{ review_form.comment.id_for_label }}" class="form-label small fw-semibold">Review</label>
+                                {{ review_form.comment }}
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-sm">Submit Review</button>
+                        </form>
+                    {% endif %}
+                {% else %}
+                    <p class="text-muted mb-2">Sign in to rate and review this product.</p>
+                    <a href="{% url 'marketplace:login' %}?next={{ request.path }}" class="btn btn-outline-primary btn-sm">
+                        Login to Review
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-3">Customer Reviews ({{ reviews|length }})</h2>
+                {% if reviews %}
+                    <div class="list-group list-group-flush">
+                        {% for review in reviews %}
+                            <div class="list-group-item px-0">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <div>
+                                        <strong>{{ review.user.username }}</strong>
+                                        <span class="badge bg-warning text-dark ms-2">&#9733; {{ review.rating }}/5</span>
+                                    </div>
+                                    <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                                </div>
+                                {% if review.comment %}
+                                    <p class="mb-0 text-body-secondary small">{{ review.comment }}</p>
+                                {% endif %}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No reviews yet. Be the first to review {{ product.name }}!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if related_products %}
+<section>
+    <h2 class="h4 mb-3">More in {{ product.category.name }}</h2>
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-4">
+        {% for item in related_products %}
+            <div class="col">
+                {% include "marketplace/includes/product_card.html" with product=item %}
+            </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}

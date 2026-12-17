@@ -1,0 +1,133 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Sign Up - TechBazaar{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 fw-bold mb-1">Create Your TechBazaar Account</h1>
+                <p class="text-muted small mb-4">Join as a Customer to shop or as a Vendor to sell your tech products.</p>
+
+                <form method="post" action="{% url 'marketplace:signup' %}">
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+                        <div class="alert alert-danger py-2 small">{{ form.non_field_errors }}</div>
+                    {% endif %}
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold d-block">Account Type</label>
+                        <div class="border rounded p-2 bg-light">
+                            {% for radio in form.role %}
+                                <div class="form-check">
+                                    {{ radio.tag }}
+                                    <label class="form-check-label small" for="{{ radio.id_for_label }}">
+                                        {{ radio.choice_label }}
+                                    </label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-sm-6">
+                            <label for="{{ form.username.id_for_label }}" class="form-label small fw-semibold">Username *</label>
+                            {{ form.username }}
+                            {% if form.username.errors %}
+                                <div class="text-danger small mt-1">{{ form.username.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.email.id_for_label }}" class="form-label small fw-semibold">Email *</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.first_name.id_for_label }}" class="form-label small fw-semibold">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.last_name.id_for_label }}" class="form-label small fw-semibold">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <div id="vendorFields" class="border rounded p-3 mb-3 bg-light" style="display: none;">
+                        <h6 class="fw-bold mb-2">Vendor Store Details</h6>
+                        <div class="mb-2">
+                            <label for="{{ form.shop_name.id_for_label }}" class="form-label small fw-semibold">Shop Name *</label>
+                            {{ form.shop_name }}
+                            {% if form.shop_name.errors %}
+                                <div class="text-danger small mt-1">{{ form.shop_name.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="mb-2">
+                            <label for="{{ form.address.id_for_label }}" class="form-label small fw-semibold">Shop Address *</label>
+                            {{ form.address }}
+                            {% if form.address.errors %}
+                                <div class="text-danger small mt-1">{{ form.address.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-sm-6">
+                                <label for="{{ form.gst_number.id_for_label }}" class="form-label small fw-semibold">GST Number (Optional)</label>
+                                {{ form.gst_number }}
+                            </div>
+                            <div class="col-sm-3">
+                                <label for="{{ form.latitude.id_for_label }}" class="form-label small fw-semibold">Lat (Opt.)</label>
+                                {{ form.latitude }}
+                            </div>
+                            <div class="col-sm-3">
+                                <label for="{{ form.longitude.id_for_label }}" class="form-label small fw-semibold">Lng (Opt.)</label>
+                                {{ form.longitude }}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-sm-6">
+                            <label for="{{ form.password1.id_for_label }}" class="form-label small fw-semibold">Password *</label>
+                            {{ form.password1 }}
+                            {% if form.password1.errors %}
+                                <div class="text-danger small mt-1">{{ form.password1.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                        <div class="col-sm-6">
+                            <label for="{{ form.password2.id_for_label }}" class="form-label small fw-semibold">Confirm Password *</label>
+                            {{ form.password2 }}
+                            {% if form.password2.errors %}
+                                <div class="text-danger small mt-1">{{ form.password2.errors|striptags }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 mb-3">Create Account</button>
+                </form>
+
+                <div class="text-center small text-muted">
+                    Already have an account? <a href="{% url 'marketplace:login' %}">Sign in</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const vendorBox = document.getElementById("vendorFields");
+    const radios = document.querySelectorAll('input[name="role"]');
+    function toggleVendorFields() {
+        const selected = document.querySelector('input[name="role"]:checked');
+        vendorBox.style.display = (selected && selected.value === "vendor") ? "block" : "none";
+    }
+    radios.forEach(r => r.addEventListener("change", toggleVendorFields));
+    toggleVendorFields();
+});
+</script>
+{% endblock %}

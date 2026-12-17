@@ -1,0 +1,107 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}TechBazaar - Electronics &amp; Tech Marketplace{% endblock %}
+
+{% block content %}
+<section class="p-4 p-md-5 mb-4 rounded-3 bg-dark text-white shadow-sm">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-6 fw-bold mb-2">Welcome to TechBazaar</h1>
+            <p class="lead text-light opacity-75 mb-3">
+                Discover smartphones, laptops, audio gear, and accessories from verified tech vendors.
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'marketplace:product_list' %}" class="btn btn-primary">Browse All Products</a>
+                <a href="{% url 'marketplace:vendor_list' %}" class="btn btn-outline-light">Explore Vendors</a>
+                {% if is_vendor %}
+                    <a href="{% url 'marketplace:vendor_dashboard' %}" class="btn btn-warning">Vendor Dashboard</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Categories</h2>
+        {% if selected_category or query or min_price or max_price %}
+            <a href="{% url 'marketplace:home' %}" class="btn btn-link btn-sm text-decoration-none">Clear all filters</a>
+        {% endif %}
+    </div>
+    {% if categories %}
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{% url 'marketplace:home' %}"
+               class="btn btn-sm {% if not selected_category %}btn-dark{% else %}btn-outline-dark{% endif %}">
+                All Categories
+            </a>
+            {% for category in categories %}
+                <a href="{% url 'marketplace:home' %}?category={{ category.slug }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}"
+                   class="btn btn-sm {% if selected_category == category.slug %}btn-dark{% else %}btn-outline-dark{% endif %}">
+                    {{ category.name }}
+                    <span class="badge bg-secondary ms-1">{{ category.active_product_count }}</span>
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
+</section>
+
+<section class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+        <form method="get" action="{% url 'marketplace:home' %}" class="row g-2 align-items-end">
+            {% if selected_category %}
+                <input type="hidden" name="category" value="{{ selected_category }}">
+            {% endif %}
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold mb-1">Search</label>
+                <input type="text" name="q" class="form-control form-control-sm"
+                       placeholder="Name, description, or vendor..." value="{{ query }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Min Price (&#8377;)</label>
+                <input type="number" step="0.01" min="0" name="min_price" class="form-control form-control-sm"
+                       placeholder="0" value="{{ min_price }}">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small fw-semibold mb-1">Max Price (&#8377;)</label>
+                <input type="number" step="0.01" min="0" name="max_price" class="form-control form-control-sm"
+                       placeholder="100000" value="{{ max_price }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small fw-semibold mb-1">Sort By</label>
+                <select name="sort" class="form-select form-select-sm">
+                    <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                    <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                </select>
+            </div>
+            <div class="col-md-2 d-grid">
+                <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h4 mb-0">Active Products</h2>
+        <span class="text-muted small">{{ products|length }} product{{ products|length|pluralize }}</span>
+    </div>
+    {% if products %}
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+            {% for product in products %}
+                <div class="col">
+                    {% include "marketplace/includes/product_card.html" with product=product %}
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center py-5">
+                <h5 class="mb-2">No active products match your filters</h5>
+                <p class="text-muted mb-3">Try clearing your search or price range.</p>
+                <a href="{% url 'marketplace:home' %}" class="btn btn-outline-primary btn-sm">Reset Filters</a>
+            </div>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

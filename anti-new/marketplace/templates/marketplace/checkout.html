@@ -1,0 +1,76 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Checkout - TechBazaar{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Checkout</h1>
+
+<div class="row g-4">
+    <div class="col-lg-7">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-3">Shipping Information</h5>
+                <form method="post" action="{% url 'marketplace:checkout' %}">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="{{ form.shipping_phone.id_for_label }}" class="form-label small fw-semibold">
+                            Contact Phone *
+                        </label>
+                        {{ form.shipping_phone }}
+                        {% if form.shipping_phone.errors %}
+                            <div class="text-danger small mt-1">{{ form.shipping_phone.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="mb-4">
+                        <label for="{{ form.shipping_address.id_for_label }}" class="form-label small fw-semibold">
+                            Delivery Address *
+                        </label>
+                        {{ form.shipping_address }}
+                        {% if form.shipping_address.errors %}
+                            <div class="text-danger small mt-1">{{ form.shipping_address.errors|striptags }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Place Order</button>
+                        <a href="{% url 'marketplace:cart_detail' %}" class="btn btn-outline-secondary">Back to Cart</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4">
+                <h5 class="card-title mb-3">Order Review</h5>
+                <ul class="list-group list-group-flush mb-3">
+                    {% for item in items %}
+                        <li class="list-group-item px-0 d-flex justify-content-between align-items-start">
+                            <div>
+                                <div class="fw-semibold small">{{ item.product.name }}</div>
+                                <div class="text-muted small">Qty: {{ item.quantity }} &times; &#8377;{{ item.product.price }}</div>
+                            </div>
+                            <span class="fw-semibold small">&#8377;{{ item.line_total }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="d-flex justify-content-between small mb-2">
+                    <span class="text-muted">Subtotal</span>
+                    <span>&#8377;{{ subtotal }}</span>
+                </div>
+                {% if discount_amount > 0 %}
+                    <div class="d-flex justify-content-between small text-success mb-2">
+                        <span>Coupon ({{ coupon.code }})</span>
+                        <span>-&#8377;{{ discount_amount }}</span>
+                    </div>
+                {% endif %}
+                <hr>
+                <div class="d-flex justify-content-between fs-5 fw-bold">
+                    <span>Total Payable</span>
+                    <span class="text-primary">&#8377;{{ total }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

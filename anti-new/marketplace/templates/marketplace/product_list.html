@@ -1,0 +1,88 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Products - TechBazaar{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+    <div class="col-lg-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title mb-3">Filter &amp; Sort</h5>
+                <form method="get" action="{% url 'marketplace:product_list' %}">
+                    <div class="mb-3">
+                        <label for="searchInput" class="form-label small fw-semibold">Keyword</label>
+                        <input id="searchInput" type="text" name="q" class="form-control form-control-sm"
+                               placeholder="Search name or description..." value="{{ query }}">
+                    </div>
+                    <div class="mb-3">
+                        <label for="categorySelect" class="form-label small fw-semibold">Category</label>
+                        <select id="categorySelect" name="category" class="form-select form-select-sm">
+                            <option value="">All Categories</option>
+                            {% for category in categories %}
+                                <option value="{{ category.slug }}"
+                                        {% if selected_category == category.slug %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="vendorSelect" class="form-label small fw-semibold">Vendor</label>
+                        <select id="vendorSelect" name="vendor" class="form-select form-select-sm">
+                            <option value="">All Vendors</option>
+                            {% for vendor in vendors %}
+                                <option value="{{ vendor.pk }}"
+                                        {% if selected_vendor == vendor.pk|stringformat:"s" %}selected{% endif %}>
+                                    {{ vendor.shop_name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label for="minPrice" class="form-label small fw-semibold">Min &#8377;</label>
+                            <input id="minPrice" type="number" step="0.01" min="0" name="min_price"
+                                   class="form-control form-control-sm" value="{{ min_price }}">
+                        </div>
+                        <div class="col-6">
+                            <label for="maxPrice" class="form-label small fw-semibold">Max &#8377;</label>
+                            <input id="maxPrice" type="number" step="0.01" min="0" name="max_price"
+                                   class="form-control form-control-sm" value="{{ max_price }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sortSelect" class="form-label small fw-semibold">Sort By</label>
+                        <select id="sortSelect" name="sort" class="form-select form-select-sm">
+                            <option value="newest" {% if sort == 'newest' %}selected{% endif %}>Newest</option>
+                            <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+                            <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+                        </select>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-sm">Apply Filters</button>
+                        <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline-secondary btn-sm">Reset</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h1 class="h3 mb-0">Products</h1>
+            <span class="text-muted small">{{ products|length }} result{{ products|length|pluralize }}</span>
+        </div>
+        {% if products %}
+            <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4">
+                {% for product in products %}
+                    <div class="col">
+                        {% include "marketplace/includes/product_card.html" with product=product %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-light border">No matching active products found.</div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

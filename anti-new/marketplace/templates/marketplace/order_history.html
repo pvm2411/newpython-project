@@ -1,0 +1,72 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}My Orders - TechBazaar{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h3 mb-1">My Orders</h1>
+        <p class="text-muted small mb-0">Track order status and view printable invoices</p>
+    </div>
+    <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline-primary btn-sm">Continue Shopping</a>
+</div>
+
+{% if orders %}
+    <div class="card border-0 shadow-sm">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Order #</th>
+                        <th>Date</th>
+                        <th>Items</th>
+                        <th>Discount</th>
+                        <th>Total</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for order in orders %}
+                        <tr>
+                            <td class="fw-semibold">#{{ order.pk }}</td>
+                            <td class="small text-muted">{{ order.created_at|date:"M d, Y H:i" }}</td>
+                            <td class="small">{{ order.items.count }} item{{ order.items.count|pluralize }}</td>
+                            <td class="small text-success">
+                                {% if order.discount_amount > 0 %}-&#8377;{{ order.discount_amount }}{% else %}&mdash;{% endif %}
+                            </td>
+                            <td class="fw-semibold">&#8377;{{ order.total_amount }}</td>
+                            <td>
+                                {% if order.status == 'Delivered' %}
+                                    <span class="badge bg-success">{{ order.status }}</span>
+                                {% elif order.status == 'Cancelled' %}
+                                    <span class="badge bg-danger">{{ order.status }}</span>
+                                {% elif order.status == 'Shipped' %}
+                                    <span class="badge bg-info text-dark">{{ order.status }}</span>
+                                {% elif order.status == 'Confirmed' %}
+                                    <span class="badge bg-primary">{{ order.status }}</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">{{ order.status }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                <a href="{% url 'marketplace:order_detail' order.pk %}" class="btn btn-outline-primary btn-sm">
+                                    View Invoice
+                                </a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h5 class="mb-2">No orders placed yet</h5>
+            <p class="text-muted mb-3">Once you checkout, your orders and printable invoices will appear here.</p>
+            <a href="{% url 'marketplace:product_list' %}" class="btn btn-primary btn-sm">Start Shopping</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

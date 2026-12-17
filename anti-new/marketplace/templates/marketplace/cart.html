@@ -1,0 +1,135 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}Shopping Cart - TechBazaar{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4">Shopping Cart</h1>
+
+{% if items %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th style="width: 170px;">Quantity</th>
+                                <th>Subtotal</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in items %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center gap-3">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" alt="{{ item.product.name }}"
+                                                     style="width: 56px; height: 44px; object-fit: cover;" class="rounded">
+                                            {% else %}
+                                                <div class="bg-light border rounded d-flex align-items-center justify-content-center small text-muted"
+                                                     style="width: 56px; height: 44px;">N/A</div>
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'marketplace:product_detail' item.product.pk %}" class="fw-semibold text-decoration-none">
+                                                    {{ item.product.name }}
+                                                </a>
+                                                <div class="small text-muted">
+                                                    {{ item.product.vendor.shop_name }} &middot; Stock: {{ item.product.stock }}
+                                                </div>
+                                                {% if item.exceeds_stock %}
+                                                    <div class="text-danger small fw-semibold">Requested quantity exceeds stock!</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>&#8377;{{ item.product.price }}</td>
+                                    <td>
+                                        <form method="post" action="{% url 'marketplace:cart_update' item.product.pk %}" class="d-flex gap-1">
+                                            {% csrf_token %}
+                                            <input type="number" name="quantity" value="{{ item.quantity }}"
+                                                   min="0" max="{{ item.product.stock }}"
+                                                   class="form-control form-control-sm" style="width: 72px;">
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+                                        </form>
+                                    </td>
+                                    <td class="fw-semibold">&#8377;{{ item.line_total }}</td>
+                                    <td class="text-end">
+                                        <form method="post" action="{% url 'marketplace:cart_remove' item.product.pk %}">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">Remove</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm mb-3">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Coupon Code</h5>
+                    {% if coupon %}
+                        <div class="alert alert-success py-2 d-flex justify-content-between align-items-center mb-0">
+                            <div class="small">
+                                <strong>{{ coupon.code }}</strong> applied (-&#8377;{{ discount_amount }})
+                            </div>
+                            <form method="post" action="{% url 'marketplace:coupon_remove' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Remove</button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <form method="post" action="{% url 'marketplace:coupon_apply' %}" class="d-flex gap-2">
+                            {% csrf_token %}
+                            {{ coupon_form.code }}
+                            <button type="submit" class="btn btn-outline-primary btn-sm">Apply</button>
+                        </form>
+                        {% if coupon_error %}
+                            <div class="text-danger small mt-2">{{ coupon_error }}</div>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title mb-3">Order Summary</h5>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="text-muted">Subtotal</span>
+                        <span>&#8377;{{ subtotal }}</span>
+                    </div>
+                    {% if discount_amount > 0 %}
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount ({{ coupon.code }})</span>
+                            <span>-&#8377;{{ discount_amount }}</span>
+                        </div>
+                    {% endif %}
+                    <hr>
+                    <div class="d-flex justify-content-between fs-5 fw-bold mb-3">
+                        <span>Total</span>
+                        <span class="text-primary">&#8377;{{ total }}</span>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'marketplace:checkout' %}" class="btn btn-primary">Proceed to Checkout</a>
+                        <a href="{% url 'marketplace:product_list' %}" class="btn btn-outline-secondary btn-sm">Continue Shopping</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-body text-center py-5">
+            <h5 class="mb-2">Your cart is empty</h5>
+            <p class="text-muted mb-3">Browse our catalog to add electronics and accessories to your cart.</p>
+            <a href="{% url 'marketplace:product_list' %}" class="btn btn-primary btn-sm">Shop Now</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

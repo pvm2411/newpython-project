@@ -1,0 +1,49 @@
+{% extends "marketplace/base.html" %}
+
+{% block title %}{{ vendor.shop_name }} - TechBazaar{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a href="{% url 'marketplace:home' %}">Home</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'marketplace:vendor_list' %}">Vendors</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ vendor.shop_name }}</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">{{ vendor.shop_name }}</h1>
+                <p class="text-muted mb-1">{{ vendor.address }}</p>
+                <div class="small text-muted">
+                    <span>Owner: {{ vendor.user.username }}</span>
+                    {% if vendor.gst_number %}
+                        &middot; <span>GST: {{ vendor.gst_number }}</span>
+                    {% endif %}
+                    {% if vendor.latitude is not None and vendor.longitude is not None %}
+                        &middot; <span>Location: {{ vendor.latitude }}, {{ vendor.longitude }}</span>
+                    {% endif %}
+                </div>
+            </div>
+            <span class="badge bg-primary fs-6 align-self-start align-self-md-center">
+                {{ products|length }} Active Product{{ products|length|pluralize }}
+            </span>
+        </div>
+    </div>
+</div>
+
+<h2 class="h4 mb-3">Products by {{ vendor.shop_name }}</h2>
+{% if products %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-4">
+        {% for product in products %}
+            <div class="col">
+                {% include "marketplace/includes/product_card.html" with product=product %}
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="alert alert-light border">This vendor currently has no active products listed.</div>
+{% endif %}
+{% endblock %}

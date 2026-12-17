@@ -1,0 +1,76 @@
+<div class="card h-100 border-0 shadow-sm product-card">
+    <a href="{% url 'marketplace:product_detail' product.pk %}" class="text-decoration-none">
+        {% if product.image %}
+            <img src="{{ product.image.url }}" class="card-img-top product-thumb" alt="{{ product.name }}">
+        {% else %}
+            <div class="card-img-top product-thumb-placeholder d-flex align-items-center justify-content-center fw-semibold">
+                No Image
+            </div>
+        {% endif %}
+    </a>
+    <div class="card-body d-flex flex-column">
+        <div class="d-flex justify-content-between align-items-center gap-1 mb-2 flex-wrap">
+            <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ product.category.name }}</span>
+            {% if product.stock == 0 %}
+                <span class="badge bg-danger-subtle text-danger-emphasis">Out of Stock</span>
+            {% elif product.stock <= product.LOW_STOCK_THRESHOLD %}
+                <span class="badge bg-warning-subtle text-warning-emphasis">Only {{ product.stock }} left</span>
+            {% else %}
+                <span class="badge bg-success-subtle text-success-emphasis">In Stock ({{ product.stock }})</span>
+            {% endif %}
+        </div>
+
+        <h5 class="card-title mb-1">
+            <a href="{% url 'marketplace:product_detail' product.pk %}" class="text-dark text-decoration-none">
+                {{ product.name }}
+            </a>
+        </h5>
+
+        <div class="d-flex justify-content-between align-items-center small text-muted mb-2">
+            <span>
+                by
+                <a href="{% url 'marketplace:vendor_detail' product.vendor.pk %}" class="text-decoration-none">
+                    {{ product.vendor.shop_name }}
+                </a>
+            </span>
+            {% if product.average_rating %}
+                <span class="badge bg-warning text-dark rating-pill">
+                    &#9733; {{ product.average_rating }}
+                    {% if product.review_count %}({{ product.review_count }}){% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        <p class="card-text text-muted small flex-grow-1">{{ product.description|truncatewords:14 }}</p>
+
+        <div class="d-flex justify-content-between align-items-center pt-2 border-top mb-2">
+            <span class="fs-5 fw-bold text-primary">&#8377;{{ product.price }}</span>
+            <a href="{% url 'marketplace:product_detail' product.pk %}" class="btn btn-outline-secondary btn-sm">
+                Details
+            </a>
+        </div>
+
+        <div class="d-flex gap-2">
+            <form method="post" action="{% url 'marketplace:cart_add' product.pk %}" class="flex-grow-1">
+                {% csrf_token %}
+                <input type="hidden" name="quantity" value="1">
+                <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                <button type="submit" class="btn btn-primary btn-sm w-100"
+                        {% if product.stock == 0 %}disabled{% endif %}>
+                    {% if product.stock == 0 %}Out of Stock{% else %}Add to Cart{% endif %}
+                </button>
+            </form>
+            {% if user.is_authenticated %}
+                <form method="post" action="{% url 'marketplace:wishlist_toggle' product.pk %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit"
+                            class="btn btn-sm {% if product.pk in wishlisted_ids %}btn-danger{% else %}btn-outline-danger{% endif %}"
+                            title="Toggle Wishlist">
+                        {% if product.pk in wishlisted_ids %}&#9829;{% else %}&#9825;{% endif %}
+                    </button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
